@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Our Little Game ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0a0a0f;--deep:#111118;--card:#161620;--card2:#1c1c2a;
+  --border:rgba(255,255,255,0.07);--gold:#c9a84c;--gold-light:#e8c96d;
+  --gold-glow:rgba(201,168,76,0.18);--rose:#e85d7e;--rose-glow:rgba(232,93,126,0.2);
+  --silver:#a0a0b8;--white:#f0f0f8;--dim:#6a6a88;
+  --purple:#9b59d0;--purple-glow:rgba(155,89,208,0.22);
+  --cyan:#4ecdc4;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--black);font-family:'DM Sans',sans-serif;color:var(--white);}
+
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(1);}50%{opacity:var(--op,.6);transform:scale(1.5);}}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.022;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.glworb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px);animation:orbDrift 20s ease-in-out infinite;}
+.gw1{width:320px;height:320px;background:var(--rose-glow);top:-100px;right:-100px;}
+.gw2{width:260px;height:260px;background:var(--gold-glow);bottom:-80px;left:-80px;animation-delay:-10s;}
+.gw3{width:220px;height:220px;background:var(--purple-glow);top:45%;left:40%;animation-delay:-5s;}
+@keyframes orbDrift{0%,100%{transform:translate(0,0);}50%{transform:translate(25px,-35px);}}
+
+.screen{display:none;min-height:100vh;padding:1.5rem 1rem 2.5rem;position:relative;z-index:10;flex-direction:column;align-items:center;justify-content:center;animation:screenIn .5s cubic-bezier(.22,1,.36,1) both;}
+.screen.active{display:flex;}
+@keyframes screenIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:2rem 1.5rem;width:100%;max-width:420px;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04);}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,.04),transparent 60%);pointer-events:none;border-radius:24px;}
+
+.display{font-family:'Cormorant Garamond',serif;font-size:2.6rem;line-height:1.1;font-weight:600;background:linear-gradient(135deg,var(--gold-light),var(--gold) 45%,var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.3rem;}
+.display-sm{font-family:'Cormorant Garamond',serif;font-size:1.85rem;line-height:1.15;font-weight:600;background:linear-gradient(135deg,var(--gold-light),var(--gold) 55%,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sub{color:var(--dim);font-size:.88rem;letter-spacing:.04em;margin-bottom:1.3rem;}
+.body{color:var(--silver);font-size:.93rem;line-height:1.65;margin-bottom:.8rem;}
+.divider{display:flex;align-items:center;gap:.8rem;margin:1rem 0;color:var(--dim);font-size:.75rem;letter-spacing:.1em;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:none;border-radius:50px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:1rem;padding:.85rem 2.2rem;transition:all .22s;outline:none;-webkit-user-select:none;user-select:none;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#0a0a0f;box-shadow:0 4px 20px rgba(201,168,76,.3);}
+.btn-gold:active{transform:scale(.96);}
+.btn-ghost{background:transparent;color:var(--gold);border:1px solid rgba(201,168,76,.4);}
+.btn-ghost:active{background:rgba(201,168,76,.08);}
+.btn-purple{background:linear-gradient(135deg,var(--purple),var(--cyan));color:#fff;box-shadow:0 4px 20px rgba(155,89,208,.35);}
+.btn-purple:active{transform:scale(.96);}
+.btn-row{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem;}
+
+.big-em{font-size:4.5rem;line-height:1;margin:.5rem 0;animation:emPop .5s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 0 14px rgba(201,168,76,.35));}
+@keyframes emPop{from{transform:scale(0) rotate(-14deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.score-strip{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:.65rem 1rem;margin-bottom:1rem;font-size:.83rem;font-weight:600;color:var(--silver);}
+.score-strip .val{color:var(--gold-light);}
+.timer-wrap{background:rgba(255,255,255,.06);border-radius:6px;height:6px;overflow:hidden;margin:.6rem 0;}
+.timer-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .15s linear;}
+.dots{display:flex;gap:.4rem;justify-content:center;margin-bottom:1.2rem;}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.1);transition:all .3s;}
+.dot.done{background:var(--gold);}
+.dot.active{background:var(--gold-light);box-shadow:0 0 8px var(--gold);animation:dotPulse 1s infinite;}
+@keyframes dotPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.45);}}
+.tag{display:inline-block;background:rgba(201,168,76,.08);color:var(--gold);border:1px solid rgba(201,168,76,.2);border-radius:20px;padding:.22rem .8rem;font-size:.8rem;font-weight:600;margin:.2rem;}
+.tag-purple{display:inline-block;background:rgba(155,89,208,.08);color:#c77dff;border:1px solid rgba(155,89,208,.2);border-radius:20px;padding:.22rem .8rem;font-size:.8rem;font-weight:600;margin:.2rem;}
+.cute-note{background:linear-gradient(135deg,rgba(232,93,126,.08),rgba(201,168,76,.05));border:1px solid rgba(232,93,126,.15);border-radius:12px;padding:.75rem 1rem;font-size:.84rem;color:var(--silver);font-style:italic;margin:.8rem 0;text-align:center;}
+canvas{display:block;border-radius:18px;border:1px solid var(--border);width:100%;max-width:380px;touch-action:none;box-shadow:0 0 30px rgba(0,0,0,.5);}
+
+/* GAME 2 */
+.holes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin:.8rem 0;width:100%;max-width:360px;}
+.hole{aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 40% 35%,rgba(255,255,255,.04),var(--card2) 60%,var(--black) 100%);border:1px solid var(--border);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer;position:relative;box-shadow:inset 0 8px 16px rgba(0,0,0,.6);transition:border-color .15s;}
+.hole:active{border-color:var(--gold);}
+.hole-rim{position:absolute;bottom:0;left:0;right:0;height:30%;background:linear-gradient(to top,var(--card2),transparent);z-index:2;pointer-events:none;border-radius:0 0 50% 50%;}
+.gp-inner{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);font-size:2.3rem;line-height:1;transition:transform .22s cubic-bezier(.34,1.56,.64,1);z-index:1;user-select:none;filter:drop-shadow(0 -4px 8px rgba(0,0,0,.5));}
+.gp-inner.up{transform:translateX(-50%) translateY(-8%);}
+.gp-inner.caught{transform:translateX(-50%) translateY(100%);}
+.miss-flash{position:absolute;inset:0;border-radius:50%;background:rgba(232,93,126,.3);animation:flashAnim .3s ease-out forwards;pointer-events:none;z-index:3;}
+.hit-flash{position:absolute;inset:0;border-radius:50%;background:rgba(201,168,76,.35);animation:flashAnim .25s ease-out forwards;pointer-events:none;z-index:3;}
+@keyframes flashAnim{from{opacity:1;}to{opacity:0;}}
+
+/* GAME 3 */
+.recipe-stage{width:100%;max-width:380px;margin:0 auto;}
+.recipe-spotlight{position:relative;height:120px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,rgba(201,168,76,.12) 0%,var(--card2) 70%);border:1px solid var(--border);border-radius:18px;margin-bottom:.7rem;overflow:hidden;}
+.recipe-spotlight::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.08),transparent 70%);pointer-events:none;}
+.recipe-show-food{font-size:4rem;line-height:1;transition:transform .15s cubic-bezier(.34,1.56,.64,1),opacity .15s;transform:scale(1);filter:drop-shadow(0 0 18px rgba(201,168,76,.5));}
+.recipe-show-food.flash-in{animation:foodFlashIn .4s cubic-bezier(.34,1.56,.64,1) forwards;}
+.recipe-show-food.flash-out{animation:foodFlashOut .3s ease-in forwards;}
+@keyframes foodFlashIn{from{transform:scale(0) rotate(-15deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+@keyframes foodFlashOut{from{transform:scale(1);opacity:1;}to{transform:scale(1.5);opacity:0;}}
+/* breadcrumbs removed */
+.recipe-status{text-align:center;font-size:.9rem;font-weight:700;color:var(--gold);min-height:1.4rem;margin-bottom:.5rem;letter-spacing:.03em;}
+.recipe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;width:100%;max-width:360px;margin:.2rem auto 0;}
+.recipe-tile{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2rem;line-height:1;background:var(--card2);border:1.5px solid var(--border);border-radius:16px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s;-webkit-user-select:none;user-select:none;}
+.recipe-tile:active{transform:scale(.93);}
+.recipe-tile.highlight{border-color:var(--gold);box-shadow:0 0 18px rgba(201,168,76,.4),inset 0 0 10px rgba(201,168,76,.08);animation:tileHighlight .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes tileHighlight{0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);}}
+.recipe-tile.correct-tap{border-color:var(--cyan);box-shadow:0 0 16px rgba(78,205,196,.4);animation:tileCorrect .25s ease-out;}
+@keyframes tileCorrect{0%{transform:scale(1);}40%{transform:scale(1.12);}100%{transform:scale(1);}}
+.recipe-tile.wrong-tap{border-color:var(--rose);box-shadow:0 0 16px rgba(232,93,126,.5);animation:tileWrong .35s ease-out;}
+@keyframes tileWrong{0%,100%{transform:translateX(0);}30%{transform:translateX(-5px);}70%{transform:translateX(5px);}}
+.recipe-round-badge{display:inline-flex;align-items:center;gap:.35rem;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);border-radius:20px;padding:.25rem .75rem;font-size:.8rem;font-weight:700;color:var(--gold);margin-bottom:.5rem;}
+.recipe-lives{font-size:1.2rem;letter-spacing:3px;text-align:center;margin-bottom:.3rem;}
+
+/* GAME 4 */
+.cosmos-wrap{position:relative;width:100%;max-width:400px;touch-action:none;-webkit-user-select:none;user-select:none;}
+.cosmos-canvas{display:block;border-radius:20px;border:1px solid rgba(155,89,208,.3);width:100%;box-shadow:0 0 40px rgba(155,89,208,.25);}
+.cosmos-hint{background:rgba(155,89,208,.12);border:1px solid rgba(155,89,208,.3);border-radius:12px;padding:.5rem 1rem;font-size:.82rem;color:#c77dff;text-align:center;margin:.5rem 0;font-weight:600;}
+.const-name-pop{position:absolute;left:50%;transform:translateX(-50%);font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-style:italic;color:var(--gold-light);font-weight:600;pointer-events:none;animation:namePop 1.5s ease-out forwards;white-space:nowrap;text-shadow:0 0 20px rgba(201,168,76,.6);z-index:20;}
+@keyframes namePop{0%{opacity:0;transform:translateX(-50%) scale(.6);}20%{opacity:1;transform:translateX(-50%) scale(1.05);}70%{opacity:1;}100%{opacity:0;transform:translateX(-50%) translateY(-30px) scale(.9);}}
+.cosmos-status{display:flex;justify-content:space-between;align-items:center;background:rgba(155,89,208,.08);border:1px solid rgba(155,89,208,.2);border-radius:12px;padding:.55rem 1rem;margin-bottom:.6rem;font-size:.83rem;font-weight:600;color:#c77dff;}
+.cosmos-status .val{color:var(--gold-light);}
+.timer-fill-purple{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--purple),var(--cyan));transition:width .15s linear;}
+
+/* RESULT */
+.title-badge{display:inline-block;padding:.9rem 1.6rem;font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;font-style:italic;background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--gold);border-radius:16px;color:var(--gold-light);box-shadow:0 0 30px rgba(201,168,76,.2),inset 0 0 20px rgba(201,168,76,.05);margin:.8rem 0;animation:badgePop .7s cubic-bezier(.34,1.56,.64,1) both;text-align:center;line-height:1.35;}
+@keyframes badgePop{from{transform:scale(.55) rotate(-5deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.star-count{font-family:'Cormorant Garamond',serif;font-size:3.5rem;color:var(--gold-light);font-weight:700;line-height:1;text-shadow:0 0 25px rgba(201,168,76,.55);}
+.breakdown{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0;}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.88rem;color:var(--silver);}
+.brow:last-child{border-bottom:none;}
+.brow .val{color:var(--gold-light);font-weight:600;}
+.total-row{font-size:1rem;font-weight:700;color:var(--white);border-top:1px solid rgba(201,168,76,.2)!important;margin-top:.4rem;padding-top:.6rem!important;}
+
+/* SCORE CARD MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.score-card{background:linear-gradient(160deg,#0e0e1a,#141422,#0a0a12);border:1px solid rgba(201,168,76,.35);border-radius:28px;padding:2rem 1.5rem;width:100%;max-width:380px;text-align:center;position:relative;overflow:hidden;box-shadow:0 0 80px rgba(201,168,76,.15),0 0 30px rgba(0,0,0,.8);}
+.score-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.08),transparent 60%);pointer-events:none;}
+.score-card-stars{font-size:1.5rem;letter-spacing:.3rem;margin:.5rem 0;filter:drop-shadow(0 0 10px rgba(201,168,76,.6));}
+.score-card-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-style:italic;font-weight:700;color:var(--gold-light);margin:.5rem 0;text-shadow:0 0 20px rgba(201,168,76,.4);}
+.score-card-total{font-family:'Cormorant Garamond',serif;font-size:4rem;font-weight:700;color:var(--gold-light);line-height:1;text-shadow:0 0 30px rgba(201,168,76,.6);}
+.score-card-sub{font-size:.8rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.8rem;}
+.score-card-rows{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:.8rem 1rem;margin:.8rem 0;text-align:left;}
+.sc-row{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;font-size:.85rem;color:var(--silver);border-bottom:1px solid rgba(255,255,255,.04);}
+.sc-row:last-child{border-bottom:none;}
+.sc-row .sv{color:var(--gold-light);font-weight:600;font-size:.9rem;}
+.score-card-deco{position:absolute;font-size:5rem;opacity:.04;pointer-events:none;}
+.score-card-deco.tl{top:-10px;left:-10px;}
+.score-card-deco.br{bottom:-10px;right:-10px;transform:rotate(180deg);}
+.sc-close-row{display:flex;gap:.7rem;justify-content:center;margin-top:1rem;}
+.sc-hint{font-size:.75rem;color:var(--dim);margin-top:.6rem;font-style:italic;}
+
+/* CONFETTI & FLOATS */
+.cp{position:fixed;pointer-events:none;z-index:999;animation:cpFall var(--dur,2.5s) linear forwards;}
+@keyframes cpFall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+.float-pop{position:absolute;font-family:'DM Sans',sans-serif;font-size:1.05rem;font-weight:800;pointer-events:none;z-index:100;animation:fpAnim .85s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.6);}
+@keyframes fpAnim{0%{opacity:1;transform:translateY(0) scale(1);}50%{transform:translateY(-14px) scale(1.15);}100%{opacity:0;transform:translateY(-28px) scale(.8);}}
+
+.center{text-align:center;}
+@media(max-width:380px){
+  .display{font-size:2.1rem;}.card{padding:1.5rem 1rem;}
+  .recipe-grid{gap:.4rem;}.recipe-tile{font-size:1.7rem;border-radius:12px;}
+  .recipe-show-food{font-size:3.1rem;}
+  .gp-inner{font-size:2rem;}.holes-grid{gap:.5rem;}
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="noise"></div>
+<div class="glworb gw1"></div>
+<div class="glworb gw2"></div>
+<div class="glworb gw3"></div>
+
+<!-- INTRO -->
+<div class="screen active" id="sIntro">
+  <div class="card center">
+    <div class="big-em">✦</div>
+    <h1 class="display">Our Little Game</h1>
+    <p class="sub">crafted just for you, with love ♡</p>
+    <div class="cute-note">For the world's most iconic foodie who probably has a snack open right now 🍕✨</div>
+    <p class="body">Four rounds. Score big and earn your legendary title or totally flop and get something equally iconic. Either way you're the main character.</p>
+    <div class="divider">four games await</div>
+    <div style="display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;">
+      <span class="tag">💞 Catch the Heart</span>
+      <span class="tag">🐹 Catch the Guinea Pig</span>
+      <span class="tag">🍱 Recipe Memory</span>
+      <span class="tag-purple">🌌 Constellation</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="startAll()" style="font-size:1.05rem;padding:1rem 2.8rem;">Play ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME 1: CATCH THE HEART -->
+<div class="screen" id="sG1">
+  <div class="card">
+    <div class="score-strip">
+      <span>💞 Round 1 / 4</span>
+      <span>Score <span class="val" id="g1sc">0</span></span>
+      <span>⭐ <span class="val" id="g1st">—</span></span>
+    </div>
+    <div class="dots" id="d1"></div>
+    <h2 class="display-sm center">Catch the Hearts</h2>
+    <p class="sub center">Tap before they vanish ✦</p>
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;">
+      <div class="timer-wrap" style="flex:1;"><div class="timer-fill" id="g1tb" style="width:100%"></div></div>
+      <span style="font-size:.82rem;color:var(--gold);font-weight:700;" id="g1tl">45</span>
+    </div>
+    <canvas id="c1" height="320"></canvas>
+    <p class="body" style="font-size:.78rem;color:var(--dim);margin-top:.5rem;text-align:center;">💗=1 &nbsp;💖=3 &nbsp;💛=5 (rare) &nbsp;🖤=−2 (avoid!)</p>
+  </div>
+</div>
+
+<!-- GAME 2: GUINEA PIG -->
+<div class="screen" id="sG2">
+  <div class="card">
+    <div class="score-strip">
+      <span>🐹 Round 2 / 4</span>
+      <span>Score <span class="val" id="g2sc">0</span></span>
+      <span>⭐ <span class="val" id="g2st">—</span></span>
+    </div>
+    <div class="dots" id="d2"></div>
+    <h2 class="display-sm center">Catch the Guinea Pig!</h2>
+    <p class="sub center">Tap 🐹 before they hide — avoid 👿!</p>
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;">
+      <div class="timer-wrap" style="flex:1;"><div class="timer-fill" id="g2tb" style="width:100%"></div></div>
+      <span style="font-size:.82rem;color:var(--gold);font-weight:700;" id="g2tl">45</span>
+    </div>
+    <div class="holes-grid center" id="holesGrid" style="margin:0 auto;"></div>
+    <p class="body" style="font-size:.78rem;color:var(--dim);margin-top:.7rem;text-align:center;">🐹=+2 &nbsp;🌹=+5 (rare!) &nbsp;👿=−3 (evil!)</p>
+  </div>
+</div>
+
+<!-- INTERLUDE 1 -->
+<div class="screen" id="sInter1">
+  <div class="card center">
+    <div class="big-em">🍱</div>
+    <h2 class="display-sm">The Foodie Memory Round!</h2>
+    <p class="body">A secret recipe will flash before your eyes, one ingredient at a time. Watch closely, then tap them back in the exact same order from the grid. Get it right = big points! Mess up = a life gone. 🍕🧠</p>
+    <div class="breakdown" style="margin:.6rem 0;">
+      <div class="brow"><span>💞 Catch the Heart</span><span class="val" id="ir1">—</span></div>
+      <div class="brow"><span>🐹 Catch the Guinea Pig</span><span class="val" id="ir2">—</span></div>
+    </div>
+    <div class="cute-note">✨ 5 rounds total — sequences grow from 3 to 5 items. No hints, pure memory! 🧠</div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="startG3Screen()">Start Cooking 🍱</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME 3: RECIPE MEMORY -->
+<div class="screen" id="sG3">
+  <div class="card">
+    <div class="score-strip">
+      <span>🍱 Round 3 / 4</span>
+      <span>Score <span class="val" id="g3sc">0</span></span>
+      <span>⭐ <span class="val" id="g3st">—</span></span>
+    </div>
+    <div class="dots" id="d3"></div>
+    <h2 class="display-sm center">Recipe Memory! 🧠</h2>
+    <p class="sub center">Watch slowly — then repeat in order!</p>
+    <div class="recipe-stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+        <div class="recipe-lives" id="g3lives">❤️❤️❤️</div>
+        <div class="recipe-round-badge">🍽️ Recipe <span id="g3roundNum">1</span></div>
+        <div style="font-size:.8rem;color:var(--dim);font-weight:600;">Seq: <span id="g3seqLen" style="color:var(--gold);">3</span></div>
+      </div>
+      <div class="recipe-spotlight" id="g3Spotlight">
+        <div class="recipe-show-food" id="g3ShowFood">🍽️</div>
+      </div>
+      <div class="recipe-status" id="g3Status">Get ready…</div>
+      <div class="recipe-grid" id="g3Grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- INTERLUDE 2 -->
+<div class="screen" id="sInter2">
+  <div class="card center">
+    <div class="big-em">🌌</div>
+    <h2 class="display-sm">Final Round: The Cosmos!</h2>
+    <p class="body" style="margin-bottom:.5rem;">Stars will light up <em>one by one</em> forming a constellation. Watch the full sequence, then tap them back <em>from memory</em> in the same order. No hints. Just your brain and the stars. ✨</p>
+    <div class="breakdown" style="margin:.6rem 0;">
+      <div class="brow"><span>💞 Hearts</span><span class="val" id="ir1b">—</span></div>
+      <div class="brow"><span>🐹 Guinea Pig</span><span class="val" id="ir2b">—</span></div>
+      <div class="brow"><span>🍱 Recipe Memory</span><span class="val" id="ir3b">—</span></div>
+    </div>
+    <div class="cute-note">🌟 The sequence shows slowly — then it's all you. No highlights. Pure memory!</div>
+    <div class="btn-row">
+      <button class="btn btn-purple" onclick="startG4Screen()">To the Stars 🌌</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME 4: CONSTELLATION -->
+<div class="screen" id="sG4">
+  <div class="card">
+    <div class="cosmos-status">
+      <span>🌌 Round 4 / 4</span>
+      <span>Score <span class="val" id="g4sc">0</span></span>
+      <span>✦ <span class="val" id="g4st">—</span></span>
+    </div>
+    <div class="dots" id="d4"></div>
+    <h2 class="display-sm center" style="background:linear-gradient(135deg,#c77dff,var(--cyan),var(--gold-light));-webkit-background-clip:text;background-clip:text;">Constellation Connect</h2>
+    <p class="sub center" id="g4hint">Watch the stars light up, then tap from memory ✦</p>
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem;">
+      <div class="timer-wrap" style="flex:1;"><div id="g4tb" class="timer-fill-purple" style="width:100%"></div></div>
+      <span style="font-size:.82rem;color:#c77dff;font-weight:700;" id="g4tl">75</span>
+    </div>
+    <div class="cosmos-wrap" id="cosmosWrap">
+      <canvas class="cosmos-canvas" id="c4"></canvas>
+      <div id="constNamePop" style="top:35%;display:none;" class="const-name-pop"></div>
+    </div>
+    <p class="body" style="font-size:.78rem;color:var(--dim);margin-top:.5rem;text-align:center;" id="g4status">⏳ Get ready...</p>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="sResult">
+  <div class="card center">
+    <div class="big-em" id="resEm">✦</div>
+    <div class="star-count" id="resSC">0 ⭐</div>
+    <p class="sub">out of 12 possible stars</p>
+    <p style="color:var(--dim);font-size:.8rem;margin-bottom:.4rem;letter-spacing:.08em;text-transform:uppercase;">Your Official Title</p>
+    <div class="title-badge" id="resBadge">—</div>
+    <p class="body" id="resDesc" style="font-style:italic;color:var(--silver);font-size:.9rem;"></p>
+    <div class="breakdown">
+      <div class="brow"><span>💞 Catch the Heart</span><span class="val" id="rb1">—</span></div>
+      <div class="brow"><span>🐹 Catch the Guinea Pig</span><span class="val" id="rb2">—</span></div>
+      <div class="brow"><span>🍱 Recipe Memory</span><span class="val" id="rb3">—</span></div>
+      <div class="brow"><span>🌌 Constellation</span><span class="val" id="rb4">—</span></div>
+      <div class="brow total-row"><span>Total</span><span class="val" id="rbT">—</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="showScoreCard()">Share Score 📸</button>
+      <button class="btn btn-ghost" onclick="restartAll()">Again 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* STARS BG */
+(function(){
+  var s=document.getElementById('stars');
+  for(var i=0;i<150;i++){
+    var d=document.createElement('div');d.className='star';
+    var sz=Math.random()<.1?2.5:Math.random()<.25?1.5:1;
+    d.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--d:'+(2+Math.random()*5)+'s;--op:'+(0.15+Math.random()*0.8)+';animation-delay:'+(Math.random()*7)+'s;';
+    s.appendChild(d);
+  }
+})();
+
+/* STATE */
+var ST={g1Score:0,g1Stars:0,g2Score:0,g2Stars:0,g3Score:0,g3Stars:0,g4Score:0,g4Stars:0};
+
+/* UTILS */
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(el){el.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function dots(id,cur){
+  var el=document.getElementById(id);el.innerHTML='';
+  for(var i=1;i<=4;i++){
+    var d=document.createElement('div');
+    d.className='dot'+(i<cur?' done':i===cur?' active':'');
+    el.appendChild(d);
+  }
+}
+function confetti(n,cols){
+  n=n||80;cols=cols||['#c9a84c','#e8c96d','#e85d7e','#c77dff','#4ecdc4','#ffffff'];
+  for(var i=0;i<n;i++){
+    (function(idx){
+      setTimeout(function(){
+        var el=document.createElement('div');el.className='cp';
+        el.style.cssText='left:'+Math.random()*window.innerWidth+'px;top:-12px;width:'+(5+Math.random()*8)+'px;height:'+(5+Math.random()*8)+'px;background:'+cols[~~(Math.random()*cols.length)]+';--dur:'+(1.5+Math.random()*2)+'s;border-radius:'+(Math.random()<.3?'50%':'2px')+';';
+        document.body.appendChild(el);setTimeout(function(){el.remove();},3500);
+      },idx*20);
+    })(i);
+  }
+}
+function floatPop(text,color,parent,x,y){
+  var el=document.createElement('div');el.className='float-pop';
+  el.style.cssText='left:'+x+'px;top:'+y+'px;color:'+color+';';
+  el.textContent=text;parent.appendChild(el);
+  setTimeout(function(){el.remove();},900);
+}
+function startAll(){
+  ST={g1Score:0,g1Stars:0,g2Score:0,g2Stars:0,g3Score:0,g3Stars:0,g4Score:0,g4Stars:0};
+  dots('d1',1);show('sG1');startG1();
+}
+function restartAll(){show('sIntro');}
+
+/* ══ SCORE CARD MODAL ══ */
+function showScoreCard(){
+  var tot=ST.g1Stars+ST.g2Stars+ST.g3Stars+ST.g4Stars;
+  var t=getTitle();
+  var overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.id='scoreCardOverlay';
+  var starsStr='⭐'.repeat(tot)+'☆'.repeat(12-tot);
+  overlay.innerHTML=`
+    <div class="score-card" id="scoreCardEl">
+      <div class="score-card-deco tl">✦</div>
+      <div class="score-card-deco br">✦</div>
+      <div style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-bottom:.5rem;">Our Little Game ✦</div>
+      <div class="score-card-total">${tot}</div>
+      <div class="score-card-sub">out of 12 stars</div>
+      <div class="score-card-stars">${'⭐'.repeat(Math.max(tot,1))}</div>
+      <div class="score-card-title">"${t.t}"</div>
+      <div style="font-size:2.2rem;margin:.3rem 0;">${t.em}</div>
+      <div style="font-size:.82rem;color:var(--silver);font-style:italic;line-height:1.5;margin:.4rem 0 .8rem;">${t.d}</div>
+      <div class="score-card-rows">
+        <div class="sc-row"><span>💞 Catch the Heart</span><span class="sv">${'⭐'.repeat(ST.g1Stars)||'☆'} ${ST.g1Score}pts</span></div>
+        <div class="sc-row"><span>🐹 Guinea Pig</span><span class="sv">${'⭐'.repeat(ST.g2Stars)||'☆'} ${ST.g2Score}pts</span></div>
+        <div class="sc-row"><span>🍱 Recipe Memory</span><span class="sv">${'⭐'.repeat(ST.g3Stars)||'☆'} ${ST.g3Score}pts</span></div>
+        <div class="sc-row"><span>🌌 Constellation</span><span class="sv">${'⭐'.repeat(ST.g4Stars)||'☆'} ${ST.g4Score}pts</span></div>
+      </div>
+      <div class="sc-close-row">
+        <button class="btn btn-gold" onclick="copyScore()" style="font-size:.88rem;padding:.7rem 1.5rem;">Copy Score 📋</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('scoreCardOverlay').remove();" style="font-size:.88rem;padding:.7rem 1.5rem;">Close</button>
+      </div>
+      <div class="sc-hint">📸 Screenshot this to share with friends!</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.remove();});
+}
+
+function copyScore(){
+  var tot=ST.g1Stars+ST.g2Stars+ST.g3Stars+ST.g4Stars;
+  var t=getTitle();
+  var msg='✦ Our Little Game ✦\n\nScore: '+tot+'/12 ⭐\nTitle: "'+t.t+'" '+t.em+'\n\n💞 Hearts: '+'⭐'.repeat(ST.g1Stars)+'('+ST.g1Score+'pts)\🐹 Guinea Pig: '+'⭐'.repeat(ST.g2Stars)+'('+ST.g2Score+'pts)\n🍱 Recipe: '+'⭐'.repeat(ST.g3Stars)+'('+ST.g3Score+'pts)\n🌌 Stars: '+'⭐'.repeat(ST.g4Stars)+'('+ST.g4Score+'pts)\n\n'+t.d;
+  if(navigator.clipboard){navigator.clipboard.writeText(msg).then(function(){alert('Copied to clipboard! Now paste it anywhere 💌');});}
+  else{alert(msg);}
+}
+
+/* ══ GAME 1 — CATCH THE HEART (45s, slower fall) ══ */
+var c1=document.getElementById('c1'),ctx1=c1.getContext('2d');
+var g1RAF=null,g1SpawnT=null,g1Countdown=null,g1Running=false,g1TimeLeft=45,g1Objs=[];
+var HT=[{e:'💗',pts:1,sz:34,spd:1.4,w:55},{e:'💖',pts:3,sz:40,spd:1.9,w:25},{e:'💛',pts:5,sz:36,spd:2.1,w:8},{e:'🖤',pts:-2,sz:32,spd:2.4,w:12}];
+function pickH(){var r=Math.random()*100,a=0;for(var i=0;i<HT.length;i++){a+=HT[i].w;if(r<a)return HT[i];}return HT[0];}
+function spawnHeart(){var t=pickH();return{x:t.sz/2+Math.random()*(c1.width-t.sz),y:-t.sz,vy:t.spd+Math.random()*.5,alive:true,e:t.e,pts:t.pts,sz:t.sz};}
+function drawG1(){ctx1.clearRect(0,0,c1.width,c1.height);g1Objs.forEach(function(h){if(!h.alive)return;ctx1.font=h.sz+'px serif';ctx1.textAlign='center';ctx1.textBaseline='middle';ctx1.fillText(h.e,h.x,h.y);});}
+function g1Loop(){if(!g1Running)return;g1Objs.forEach(function(h){if(h.alive){h.y+=h.vy;if(h.y>c1.height+30)h.alive=false;}});g1Objs=g1Objs.filter(function(h){return h.alive;});drawG1();g1RAF=requestAnimationFrame(g1Loop);}
+function tapG1(cx,cy){
+  for(var i=g1Objs.length-1;i>=0;i--){
+    var h=g1Objs[i];if(!h.alive)continue;
+    if(Math.hypot(cx-h.x,cy-h.y)<h.sz*.9){
+      h.alive=false;ST.g1Score=Math.max(0,ST.g1Score+h.pts);
+      document.getElementById('g1sc').textContent=ST.g1Score;
+      var col=h.pts<0?'#e85d7e':h.pts===5?'#c9a84c':h.pts===3?'#e8c96d':'#b0b0c8';
+      var r=c1.getBoundingClientRect(),card=c1.closest('.card'),cr=card.getBoundingClientRect();
+      floatPop((h.pts>0?'+':'')+h.pts,col,card,r.left-cr.left+cx*(r.width/c1.width),r.top-cr.top+cy*(r.height/c1.height)-10);
+      return;
+    }
+  }
+}
+c1.addEventListener('click',function(e){var r=c1.getBoundingClientRect();tapG1((e.clientX-r.left)*(c1.width/r.width),(e.clientY-r.top)*(c1.height/r.height));});
+c1.addEventListener('touchstart',function(e){e.preventDefault();var r=c1.getBoundingClientRect();for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];tapG1((t.clientX-r.left)*(c1.width/r.width),(t.clientY-r.top)*(c1.height/r.height));}},{passive:false});
+function startG1(){
+  var mw=Math.min(window.innerWidth-48,380);c1.width=mw;c1.height=320;
+  g1Objs=[];g1Running=false;g1TimeLeft=45;ST.g1Score=0;
+  ['g1sc','g1st'].forEach(function(id,i){document.getElementById(id).textContent=i===0?0:'—';});
+  document.getElementById('g1tb').style.width='100%';document.getElementById('g1tl').textContent=45;
+  if(g1RAF)cancelAnimationFrame(g1RAF);if(g1SpawnT)clearInterval(g1SpawnT);if(g1Countdown)clearInterval(g1Countdown);
+  g1Running=true;g1RAF=requestAnimationFrame(g1Loop);
+  g1SpawnT=setInterval(function(){if(g1Objs.length<8)g1Objs.push(spawnHeart());},600);
+  g1Countdown=setInterval(function(){
+    g1TimeLeft--;document.getElementById('g1tb').style.width=(g1TimeLeft/45*100)+'%';document.getElementById('g1tl').textContent=g1TimeLeft;
+    if(g1TimeLeft<=0){
+      clearInterval(g1Countdown);clearInterval(g1SpawnT);g1Running=false;cancelAnimationFrame(g1RAF);g1Objs=[];ctx1.clearRect(0,0,c1.width,c1.height);
+      ST.g1Stars=ST.g1Score>=45?3:ST.g1Score>=22?2:ST.g1Score>=8?1:0;
+      document.getElementById('g1st').textContent='⭐'.repeat(ST.g1Stars)||'0';
+      setTimeout(function(){dots('d2',2);show('sG2');startG2();},700);
+    }
+  },1000);
+}
+
+/* ══ GAME 2 — GUINEA PIG (45s, piggies stay up longer) ══ */
+var HOLES_N=9,g2Holes=[],g2SpawnT=null,g2CD=null,g2TimeLeft=45;
+function buildHoles(){
+  var grid=document.getElementById('holesGrid');grid.innerHTML='';g2Holes=[];
+  for(var i=0;i<HOLES_N;i++){
+    var hole=document.createElement('div');hole.className='hole';
+    hole.innerHTML='<div class="gp-inner" id="gp'+i+'">🐹</div><div class="hole-rim"></div>';
+    (function(idx){
+      hole.addEventListener('click',function(){catchGP(idx);});
+      hole.addEventListener('touchstart',function(e){e.preventDefault();catchGP(idx);},{passive:false});
+    })(i);
+    grid.appendChild(hole);g2Holes.push({up:false,type:'🐹',timeout:null});
+  }
+}
+function catchGP(i){
+  if(!g2Holes[i]||!g2Holes[i].up)return;
+  var type=g2Holes[i].type,pts=type==='👿'?-3:type==='🌹'?5:2;
+  ST.g2Score=Math.max(0,ST.g2Score+pts);document.getElementById('g2sc').textContent=ST.g2Score;
+  clearTimeout(g2Holes[i].timeout);g2Holes[i].up=false;
+  var gp=document.getElementById('gp'+i);gp.classList.remove('up');gp.classList.add('caught');
+  var holeEl=document.querySelectorAll('.hole')[i];
+  var fl=document.createElement('div');fl.className=pts>0?'hit-flash':'miss-flash';holeEl.appendChild(fl);setTimeout(function(){fl.remove();},350);
+  var col=pts<0?'#e85d7e':pts===5?'#c9a84c':'#e8c96d';
+  var cr=holeEl.closest('.card').getBoundingClientRect(),hr=holeEl.getBoundingClientRect();
+  floatPop((pts>0?'+':'')+pts,col,holeEl.closest('.card'),hr.left-cr.left+hr.width/2,hr.top-cr.top+10);
+  setTimeout(function(){gp.classList.remove('caught');},200);
+}
+function popGP(i){
+  if(!g2Holes[i])return;
+  var r=Math.random()*10,type=r<1.5?'🌹':r<3.5?'👿':'🐹';
+  g2Holes[i].up=true;g2Holes[i].type=type;
+  var gp=document.getElementById('gp'+i);gp.textContent=type;gp.classList.remove('caught');gp.classList.add('up');
+  /* piggies stay up 900ms–1600ms = easier to catch */
+  g2Holes[i].timeout=setTimeout(function(){if(g2Holes[i]&&g2Holes[i].up){gp.classList.remove('up');g2Holes[i].up=false;}},900+Math.random()*700);
+}
+function startG2(){
+  buildHoles();g2TimeLeft=45;ST.g2Score=0;
+  document.getElementById('g2sc').textContent=0;document.getElementById('g2st').textContent='—';
+  document.getElementById('g2tb').style.width='100%';document.getElementById('g2tl').textContent=45;
+  if(g2SpawnT)clearInterval(g2SpawnT);if(g2CD)clearInterval(g2CD);
+  g2SpawnT=setInterval(function(){var i=~~(Math.random()*HOLES_N);if(!g2Holes[i].up)popGP(i);if(Math.random()<.38){var j=(i+3+~~(Math.random()*5))%HOLES_N;if(!g2Holes[j].up)popGP(j);}},450);
+  g2CD=setInterval(function(){
+    g2TimeLeft--;document.getElementById('g2tb').style.width=(g2TimeLeft/45*100)+'%';document.getElementById('g2tl').textContent=g2TimeLeft;
+    if(g2TimeLeft<=0){
+      clearInterval(g2CD);clearInterval(g2SpawnT);g2Holes=[];
+      ST.g2Stars=ST.g2Score>=50?3:ST.g2Score>=25?2:ST.g2Score>=8?1:0;
+      document.getElementById('g2st').textContent='⭐'.repeat(ST.g2Stars)||'0';
+      setTimeout(function(){
+        document.getElementById('ir1').textContent='⭐'.repeat(ST.g1Stars)+' ('+ST.g1Score+'pts)';
+        document.getElementById('ir2').textContent='⭐'.repeat(ST.g2Stars)+' ('+ST.g2Score+'pts)';
+        show('sInter1');
+      },700);
+    }
+  },1000);
+}
+
+/* ══ GAME 3 — RECIPE MEMORY (slow flash, fully random every play) ══ */
+var G3_GRID_FOODS=['🍕','🍣','🧁','🍜','🍰','🥐','🍩','🍱','🌮'];
+var g3Lives=3,g3RecipeRound=0,g3SeqLen=3,g3Sequence=[],g3TapPos=0;
+var g3Phase='idle';
+var g3MaxRounds=5;   // 5 rounds max
+var g3ShowTimer=null;
+
+function g3BuildGrid(){
+  var grid=document.getElementById('g3Grid');grid.innerHTML='';
+  /* Shuffle grid order each game so it's never the same layout */
+  var shuffled=G3_GRID_FOODS.slice().sort(function(){return Math.random()-.5;});
+  shuffled.forEach(function(food,idx){
+    var tile=document.createElement('div');tile.className='recipe-tile';
+    tile.textContent=food;tile.dataset.food=food;
+    tile.addEventListener('click',function(){g3TapTile(food);});
+    tile.addEventListener('touchstart',function(e){e.preventDefault();g3TapTile(food);},{passive:false});
+    grid.appendChild(tile);
+  });
+}
+
+function g3GetTileByFood(food){
+  var tiles=document.querySelectorAll('.recipe-tile');
+  for(var i=0;i<tiles.length;i++){if(tiles[i].dataset.food===food)return tiles[i];}
+  return null;
+}
+
+function g3BuildBreadcrumbs(){}  // removed
+function g3UpdateBreadcrumbs(){} // removed
+
+function g3GenerateSequence(){
+  /* Fully random each call — guaranteed different combos */
+  g3Sequence=[];
+  for(var i=0;i<g3SeqLen;i++){
+    g3Sequence.push(G3_GRID_FOODS[~~(Math.random()*G3_GRID_FOODS.length)]);
+  }
+}
+
+function g3ShowSequence(){
+  g3Phase='show';
+  document.getElementById('g3Status').textContent='👀 Watch the recipe carefully!';
+  document.querySelectorAll('.recipe-tile').forEach(function(t){t.style.pointerEvents='none';t.style.opacity='.4';});
+  g3BuildBreadcrumbs();
+  var showEl=document.getElementById('g3ShowFood');
+  /* SLOW: each food shows for 900ms, gap 300ms, total per item = 1200ms */
+  var SHOW_DURATION=900;
+  var ITEM_INTERVAL=1300;
+  var delay=600;
+  g3Sequence.forEach(function(food,step){
+    setTimeout(function(){
+      /* highlight tile */
+      var tile=g3GetTileByFood(food);
+      if(tile){tile.classList.add('highlight');setTimeout(function(){tile.classList.remove('highlight');},SHOW_DURATION);}
+      /* spotlight */
+      showEl.textContent=food;
+      showEl.className='recipe-show-food flash-in';
+      setTimeout(function(){showEl.className='recipe-show-food flash-out';},SHOW_DURATION);
+    },delay);
+    delay+=ITEM_INTERVAL;
+  });
+  /* TAP phase starts after all shown */
+  setTimeout(function(){
+    showEl.textContent='👆';showEl.className='recipe-show-food';
+    g3Phase='tap';g3TapPos=0;
+    document.getElementById('g3Status').textContent='Now tap in order! (1 / '+g3SeqLen+')';
+    document.querySelectorAll('.recipe-tile').forEach(function(t){t.style.pointerEvents='';t.style.opacity='';});
+    g3UpdateBreadcrumbs();
+  },delay+400);
+}
+
+function g3TapTile(food){
+  if(g3Phase!=='tap')return;
+  var expected=g3Sequence[g3TapPos];
+  var tile=g3GetTileByFood(food);
+  if(food===expected){
+    if(tile){tile.classList.add('correct-tap');setTimeout(function(){tile.classList.remove('correct-tap');},350);}
+    g3TapPos++;
+    g3UpdateBreadcrumbs();
+    if(g3TapPos===g3SeqLen){
+      var pts=g3SeqLen*2;
+      ST.g3Score+=pts;document.getElementById('g3sc').textContent=ST.g3Score;
+      g3Phase='idle';
+      document.getElementById('g3Status').textContent='🎉 Perfect! +'+pts+' pts!';
+      var spotlight=document.getElementById('g3Spotlight');
+      spotlight.style.background='radial-gradient(ellipse at 50% 60%,rgba(78,205,196,.25),var(--card2) 70%)';
+      setTimeout(function(){spotlight.style.background='';},800);
+      confetti(25,['#c9a84c','#e8c96d','#4ecdc4']);
+      g3RecipeRound++;
+      document.getElementById('g3roundNum').textContent=g3RecipeRound+1;
+      if(g3RecipeRound<g3MaxRounds){
+        g3SeqLen=Math.min(g3SeqLen+1,5);
+        document.getElementById('g3seqLen').textContent=g3SeqLen;
+        setTimeout(function(){
+          document.getElementById('g3Status').textContent='Next recipe coming up… 👀';
+          setTimeout(function(){g3GenerateSequence();g3ShowSequence();},800);
+        },1200);
+      } else {
+        setTimeout(g3EndGame,1400);
+      }
+    } else {
+      document.getElementById('g3Status').textContent='Keep going! ('+(g3TapPos+1)+' / '+g3SeqLen+')';
+    }
+  } else {
+    if(tile){tile.classList.add('wrong-tap');setTimeout(function(){tile.classList.remove('wrong-tap');},400);}
+    g3Lives--;
+    document.getElementById('g3lives').textContent='❤️'.repeat(g3Lives)+'🖤'.repeat(3-g3Lives);
+    document.getElementById('g3Status').textContent=g3Lives>0?'❌ Wrong! Watch again…':'💔 No lives left!';
+    var sp=document.getElementById('g3Spotlight');sp.style.borderColor='rgba(232,93,126,.6)';
+    setTimeout(function(){sp.style.borderColor='';},600);
+    if(g3Lives<=0){
+      g3Phase='idle';setTimeout(g3EndGame,1000);
+    } else {
+      g3TapPos=0;g3Phase='idle';
+      setTimeout(function(){
+        document.getElementById('g3Status').textContent='Watch again carefully… 👀';
+        setTimeout(function(){g3ShowSequence();},700);
+      },1000);
+    }
+  }
+}
+
+function g3EndGame(){
+  g3Phase='idle';
+  ST.g3Stars=g3RecipeRound>=5?3:g3RecipeRound>=3?2:g3RecipeRound>=1?1:0;
+  document.getElementById('g3st').textContent='⭐'.repeat(ST.g3Stars)||'0';
+  setTimeout(function(){
+    document.getElementById('ir1b').textContent='⭐'.repeat(ST.g1Stars)+' ('+ST.g1Score+'pts)';
+    document.getElementById('ir2b').textContent='⭐'.repeat(ST.g2Stars)+' ('+ST.g2Score+'pts)';
+    document.getElementById('ir3b').textContent='⭐'.repeat(ST.g3Stars)+' ('+ST.g3Score+'pts)';
+    show('sInter2');
+  },700);
+}
+
+function startG3Screen(){dots('d3',3);show('sG3');setTimeout(startG3,80);}
+function startG3(){
+  g3Lives=3;g3RecipeRound=0;g3SeqLen=3;g3Sequence=[];g3TapPos=0;g3Phase='idle';
+  ST.g3Score=0;
+  document.getElementById('g3sc').textContent=0;document.getElementById('g3st').textContent='—';
+  document.getElementById('g3lives').textContent='❤️❤️❤️';
+  document.getElementById('g3roundNum').textContent=1;
+  document.getElementById('g3seqLen').textContent=3;
+  document.getElementById('g3Status').textContent='Get ready…';
+  document.getElementById('g3ShowFood').textContent='🍽️';
+  document.getElementById('g3ShowFood').className='recipe-show-food';
+  if(g3ShowTimer)clearTimeout(g3ShowTimer);
+  g3BuildGrid();
+  setTimeout(function(){
+    document.getElementById('g3Status').textContent='Watch the recipe! 👀';
+    g3GenerateSequence();g3ShowSequence();
+  },1000);
+}
+
+/* ══ GAME 4 — CONSTELLATION (75s, NO hints during tap, slow sequence show) ══ */
+var CONSTELLATIONS=[
+  {name:'Orion',pts:4,stars:[{x:.5,y:.12},{x:.3,y:.35},{x:.5,y:.35},{x:.7,y:.35},{x:.35,y:.6},{x:.65,y:.6}],lines:[[0,1],[0,2],[0,3],[1,4],[2,5],[4,5]]},
+  {name:'The Dipper',pts:3,stars:[{x:.15,y:.55},{x:.3,y:.45},{x:.5,y:.42},{x:.65,y:.5},{x:.75,y:.3},{x:.62,y:.18},{x:.48,y:.2}],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]]},
+  {name:'Cassiopeia',pts:3,stars:[{x:.1,y:.5},{x:.3,y:.25},{x:.5,y:.45},{x:.7,y:.22},{x:.9,y:.5}],lines:[[0,1],[1,2],[2,3],[3,4]]},
+  {name:'Aquarius',pts:5,stars:[{x:.5,y:.1},{x:.35,y:.3},{x:.65,y:.3},{x:.25,y:.55},{x:.5,y:.55},{x:.75,y:.55},{x:.5,y:.8}],lines:[[0,1],[0,2],[1,3],[2,5],[1,4],[2,4],[4,6],[3,6],[5,6]]},
+  {name:'Lyra',pts:3,stars:[{x:.5,y:.12},{x:.3,y:.42},{x:.4,y:.65},{x:.6,y:.65},{x:.7,y:.42}],lines:[[0,1],[0,4],[1,2],[4,3],[2,3]]},
+  {name:'Perseus',pts:4,stars:[{x:.5,y:.1},{x:.5,y:.35},{x:.3,y:.55},{x:.5,y:.55},{x:.7,y:.55},{x:.3,y:.8},{x:.7,y:.8}],lines:[[0,1],[1,2],[1,3],[1,4],[2,5],[4,6]]},
+  {name:'Virgo',pts:3,stars:[{x:.5,y:.15},{x:.25,y:.38},{x:.5,y:.45},{x:.75,y:.38},{x:.4,y:.7},{x:.6,y:.7}],lines:[[0,1],[0,3],[1,2],[3,2],[2,4],[2,5]]},
+  {name:'Scorpius',pts:5,stars:[{x:.3,y:.15},{x:.45,y:.25},{x:.5,y:.4},{x:.45,y:.55},{x:.5,y:.7},{x:.65,y:.8},{x:.75,y:.7},{x:.85,y:.6}],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]]},
+  {name:'Leo',pts:3,stars:[{x:.5,y:.12},{x:.3,y:.28},{x:.2,y:.5},{x:.35,y:.7},{x:.6,y:.7},{x:.75,y:.5}],lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]]},
+  {name:'Gemini',pts:4,stars:[{x:.3,y:.1},{x:.7,y:.1},{x:.3,y:.35},{x:.7,y:.35},{x:.25,y:.6},{x:.35,y:.75},{x:.65,y:.6},{x:.75,y:.75}],lines:[[0,2],[1,3],[2,4],[2,5],[3,6],[3,7]]}
+];
+
+var g4Canvas=document.getElementById('c4');
+var g4Ctx=g4Canvas.getContext('2d');
+var g4TimeLeft=75,g4CD=null;
+var g4Phase='idle';
+var g4CurConst=null,g4Stars=[];
+var g4ShowSeq=[],g4ShowStep=0;
+var g4TapSeq=[],g4WrongFlash=false;
+var g4Completed=0;
+
+function g4Resize(){
+  var w=Math.min(document.getElementById('cosmosWrap').offsetWidth,400);
+  g4Canvas.width=w;g4Canvas.height=Math.round(w*.8);
+}
+function g4StarPx(star){return{x:star.x*g4Canvas.width,y:star.y*g4Canvas.height};}
+
+function g4Draw(){
+  var ctx=g4Ctx,w=g4Canvas.width,h=g4Canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#050510';ctx.fillRect(0,0,w,h);
+  var grad=ctx.createRadialGradient(w*.5,h*.5,0,w*.5,h*.5,w*.5);
+  grad.addColorStop(0,'rgba(60,20,100,.18)');grad.addColorStop(1,'transparent');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+  if(!g4CurConst)return;
+  /* Draw constellation lines */
+  ctx.lineWidth=1.5;ctx.strokeStyle='rgba(155,89,208,.35)';ctx.setLineDash([3,5]);
+  if(g4CurConst.lines){
+    g4CurConst.lines.forEach(function(l){
+      var a=g4Stars[l[0]],b=g4Stars[l[1]];
+      if(!a||!b)return;
+      var pa=g4StarPx(a),pb=g4StarPx(b);
+      ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();
+    });
+  }
+  ctx.setLineDash([]);
+  /* Draw tapped connection lines in gold */
+  if(g4TapSeq.length>1){
+    ctx.lineWidth=2;ctx.strokeStyle='rgba(201,168,76,.6)';
+    for(var i=0;i<g4TapSeq.length-1;i++){
+      var pa2=g4StarPx(g4Stars[g4TapSeq[i]]),pb2=g4StarPx(g4Stars[g4TapSeq[i+1]]);
+      ctx.beginPath();ctx.moveTo(pa2.x,pa2.y);ctx.lineTo(pb2.x,pb2.y);ctx.stroke();
+    }
+  }
+  /* Draw stars */
+  g4Stars.forEach(function(star,idx){
+    var p=g4StarPx(star);
+    var seqIdx=g4ShowSeq.indexOf(idx);
+    var isTapped=g4TapSeq.indexOf(idx)!==-1;
+    /* During SHOW phase: glowing if it's been shown so far */
+    var isShowing=g4Phase==='show'&&seqIdx!==-1&&seqIdx<=g4ShowStep;
+    /* During TAP phase: NO next-star hint, just neutral purple for untapped, gold for tapped */
+    var isWrong=g4WrongFlash&&!isTapped;
+    var glowR=isTapped?18:(isShowing?14:8);
+    var glowColor=isTapped?'rgba(201,168,76,':(isShowing?'rgba(255,255,200,':(isWrong?'rgba(232,93,126,':'rgba(155,89,208,'));
+    var glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,glowR);
+    glow.addColorStop(0,glowColor+(isTapped?.7:isShowing?.45:.25)+')');
+    glow.addColorStop(1,glowColor+'0)');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,glowR,0,Math.PI*2);ctx.fill();
+    /* star core */
+    var coreR=isTapped?6:(isShowing?5:3.5);
+    var coreColor=isTapped?'#e8c96d':(isShowing?'#fff8c0':(isWrong?'#e85d7e':'#8866cc'));
+    ctx.fillStyle=coreColor;ctx.beginPath();ctx.arc(p.x,p.y,coreR,0,Math.PI*2);ctx.fill();
+    /* Show sequence numbers ONLY during show phase */
+    if(g4Phase==='show'&&seqIdx!==-1&&seqIdx<=g4ShowStep){
+      ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='bold '+(coreR+4)+'px DM Sans';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(seqIdx+1,p.x,p.y-coreR-8);
+    }
+    /* NO hints during tap phase — that's the challenge! */
+  });
+}
+
+var g4DrawRAF=null;
+function g4DrawLoop(){g4Draw();g4DrawRAF=requestAnimationFrame(g4DrawLoop);}
+
+function g4LoadConstellation(){
+  g4CurConst=CONSTELLATIONS[~~(Math.random()*CONSTELLATIONS.length)];
+  g4Stars=g4CurConst.stars.map(function(s){return{x:.1+s.x*.8,y:.08+s.y*.84};});
+  /* Random sequence each time */
+  g4ShowSeq=[];
+  var idxs=g4Stars.map(function(_,i){return i;});
+  while(idxs.length){var r=~~(Math.random()*idxs.length);g4ShowSeq.push(idxs.splice(r,1)[0]);}
+  g4ShowStep=-1;g4TapSeq=[];g4Phase='show';
+  document.getElementById('g4hint').textContent='👀 Watch the stars glow…';
+  document.getElementById('g4status').textContent='Memorise the order — no hints when you tap!';
+  /* SLOW: each star glows for 900ms, gap 400ms = 1300ms per star */
+  var STAR_INTERVAL=1300;
+  var delay=500;
+  g4ShowSeq.forEach(function(starIdx,step){
+    setTimeout(function(){
+      g4ShowStep=step;
+      if(step===g4ShowSeq.length-1){
+        setTimeout(function(){
+          g4Phase='tap';
+          /* Reset step so no star is "showing" highlighted */
+          g4ShowStep=-1;
+          document.getElementById('g4hint').textContent='Now tap from memory! 👆';
+          document.getElementById('g4status').textContent='Tap star 1 of '+g4ShowSeq.length+' — no highlights!';
+        },900);
+      }
+    },delay);
+    delay+=STAR_INTERVAL;
+  });
+}
+
+function g4TapCanvas(ex,ey){
+  if(g4Phase!=='tap')return;
+  var rect=g4Canvas.getBoundingClientRect();
+  var cx=(ex-rect.left)*(g4Canvas.width/rect.width);
+  var cy=(ey-rect.top)*(g4Canvas.height/rect.height);
+  var closest=-1,closestD=999;
+  g4Stars.forEach(function(star,idx){
+    var p=g4StarPx(star);
+    var d=Math.hypot(cx-p.x,cy-p.y);
+    if(d<closestD){closestD=d;closest=idx;}
+  });
+  if(closest===-1||closestD>45)return;
+  var expected=g4ShowSeq[g4TapSeq.length];
+  if(closest===expected){
+    g4TapSeq.push(closest);
+    if(g4TapSeq.length===g4ShowSeq.length){
+      g4Completed++;
+      var pts=g4CurConst.pts;
+      ST.g4Score+=pts;document.getElementById('g4sc').textContent=ST.g4Score;
+      g4Phase='result';
+      var pop=document.getElementById('constNamePop');
+      pop.textContent=g4CurConst.name+' ✦';pop.style.display='block';
+      pop.style.animation='none';requestAnimationFrame(function(){pop.style.animation='';});
+      setTimeout(function(){pop.style.display='none';},1600);
+      confetti(30,['#c9a84c','#e8c96d','#c77dff','#4ecdc4']);
+      document.getElementById('g4status').textContent='✨ '+g4CurConst.name+'! +'+pts+' pts';
+      setTimeout(function(){if(g4TimeLeft>0)g4LoadConstellation();},1800);
+    } else {
+      document.getElementById('g4status').textContent='⭐ Correct! Tap star '+(g4TapSeq.length+1)+' of '+g4ShowSeq.length;
+    }
+  } else {
+    g4WrongFlash=true;
+    document.getElementById('g4status').textContent='❌ Wrong star! Sequence resets...';
+    setTimeout(function(){g4WrongFlash=false;g4TapSeq=[];document.getElementById('g4status').textContent='Tap star 1 again…';},800);
+  }
+}
+g4Canvas.addEventListener('click',function(e){g4TapCanvas(e.clientX,e.clientY);});
+g4Canvas.addEventListener('touchstart',function(e){e.preventDefault();var t=e.changedTouches[0];g4TapCanvas(t.clientX,t.clientY);},{passive:false});
+
+function startG4Screen(){dots('d4',4);show('sG4');setTimeout(startG4,100);}
+function startG4(){
+  if(g4CD)clearInterval(g4CD);if(g4DrawRAF)cancelAnimationFrame(g4DrawRAF);
+  g4Resize();g4TimeLeft=75;ST.g4Score=0;g4Completed=0;g4Phase='idle';g4CurConst=null;g4Stars=[];g4ShowSeq=[];g4TapSeq=[];g4ShowStep=-1;
+  document.getElementById('g4sc').textContent=0;document.getElementById('g4st').textContent='—';
+  document.getElementById('g4tb').style.width='100%';document.getElementById('g4tl').textContent=75;
+  document.getElementById('g4hint').textContent='Watch the stars light up… ✦';
+  document.getElementById('g4status').textContent='Get ready...';
+  document.getElementById('constNamePop').style.display='none';
+  g4DrawLoop();
+  g4CD=setInterval(function(){
+    g4TimeLeft--;document.getElementById('g4tb').style.width=(g4TimeLeft/75*100)+'%';document.getElementById('g4tl').textContent=g4TimeLeft;
+    if(g4TimeLeft<=0){
+      clearInterval(g4CD);cancelAnimationFrame(g4DrawRAF);
+      g4Phase='done';g4Draw();
+      ST.g4Stars=g4Completed>=5?3:g4Completed>=3?2:g4Completed>=1?1:0;
+      document.getElementById('g4st').textContent='⭐'.repeat(ST.g4Stars)||'0';
+      setTimeout(showResult,800);
+    }
+  },1000);
+  setTimeout(g4LoadConstellation,1400);
+}
+
+/* TITLES */
+var TITLES=[
+  {min:0,max:0,em:'🛌',t:'Professionally Asleep',d:'Your thumbs were on the screen. Your soul had already clocked out. We\'ve never seen someone commit this hard to doing absolutely nothing. Respect.'},
+  {min:1,max:1,em:'🥱',t:'Too Cute to Try',d:'You showed up looking adorable and contributed precisely nothing to your own score. True icon behaviour. A queen doesn\'t need points.'},
+  {min:2,max:2,em:'🍵',t:'Distracted by Snacks (Probably)',d:'One eye on the game. One eye on the kitchen. Zero focus. Maximum vibe. We can\'t even be mad — the snack instinct is undefeated.'},
+  {min:3,max:3,em:'🌙',t:'Mysteriously Bad',d:'This wasn\'t incompetence. It was an artistic choice. You failed so consistently it became a pattern. A signature. A brand. Iconic honestly.'},
+  {min:4,max:4,em:'🌸',t:'Suspicious Underperformer',d:'You could\'ve done better. Something stopped you. We\'re choosing to believe it was intentional and deeply philosophical. We respect the bit.'},
+  {min:5,max:5,em:'🦋',t:'Dangerously Mid',d:'Not bad enough to roast, not good enough to flex. Just floating in the peaceful middle. A butterfly caught between two worlds. Very poetic.'},
+  {min:6,max:6,em:'🍜',t:'Chaotic Foodie Energy',d:'You slapped plates, caught hearts, mapped the stars and somehow made it look like a vibe. The scorecard says 6. The energy says icon.'},
+  {min:7,max:7,em:'🏅',t:'Quietly Unhinged',d:'You did this without making a big deal of it. Just silently got a 7 and kept your face completely neutral. That\'s more dangerous than bragging.'},
+  {min:8,max:8,em:'✨',t:'Suspiciously Good at This',d:'Where did THAT come from? You charted constellations, caught ramen, collected hearts. You\'ve clearly been training. For what? We\'re scared.'},
+  {min:9,max:9,em:'👑',t:'Chaos Queen with Good Reflexes',d:'9 stars. Every game, every plate, every star in the sky. You did this on a phone screen with your thumbs and we are genuinely alarmed.'},
+  {min:10,max:10,em:'🌌',t:'Built Different (We Have Proof)',d:'10 out of 12. That means three near-perfect games. Your brain and thumbs are operating at a frequency the rest of us can\'t access. Scientifically documented.'},
+  {min:11,max:11,em:'🚀',t:'Certified Cosmic Foodie Queen',d:'You mastered the kitchen, the cosmos, the hearts AND the piggies. Galaxies respect you. Food fears you. Guinea pigs have a wanted poster of you.'},
+  {min:12,max:12,em:'💫',t:'Perfect 12. Illegal. We\'re Calling Someone.',d:'All four games. All twelve stars. Zero mercy. The universe personally intervened for this score. Scientists are confused. We\'re filing a report. Terrifying. Adorable.'}
+];
+var SPECIAL_TITLES=[
+  {cond:function(s){return s.g1Stars===0&&s.g2Stars===0&&s.g3Stars===0&&s.g4Stars===0;},em:'😂',t:'A Complete Non-Event',d:'Zero stars. Across all four games. That\'s mathematically rare AND spiritually bold. You played the game by not playing the game. A legend of doing nothing.'},
+  {cond:function(s){return s.g3Stars===3&&s.g4Stars===3;},em:'🍕🌌',t:'Intergalactic Foodie Oracle',d:'You memorised entire food sequences AND mapped the night sky. You are simultaneously a culinary mastermind and an astronomer. We are alarmed.'},
+  {cond:function(s){return s.g2Stars===3&&s.g3Stars===3;},em:'🐹🍱',t:'Guinea Pig Chef with a Photographic Memory',d:'You speed-caught little animals AND recited full food sequences from memory. Your brain is illegal. Scientists want to study it. Don\'t let them.'},
+  {cond:function(s){return s.g1Stars===3&&s.g2Stars===3&&s.g3Stars===3&&s.g4Stars===3;},em:'✦',t:'Absolutely Unhinged. Also Perfect.',d:'12/12. Every game. Every star. No mercy. We built this for fun. You turned it into a competitive sport. Against yourself. And won. Please calm down immediately.'}
+];
+function getTitle(){
+  for(var i=0;i<SPECIAL_TITLES.length;i++){if(SPECIAL_TITLES[i].cond(ST))return SPECIAL_TITLES[i];}
+  var tot=ST.g1Stars+ST.g2Stars+ST.g3Stars+ST.g4Stars;
+  for(var j=0;j<TITLES.length;j++){if(tot>=TITLES[j].min&&tot<=TITLES[j].max)return TITLES[j];}
+  return TITLES[TITLES.length-1];
+}
+
+function showResult(){
+  var tot=ST.g1Stars+ST.g2Stars+ST.g3Stars+ST.g4Stars,t=getTitle();
+  document.getElementById('resEm').textContent=t.em;
+  document.getElementById('resSC').textContent=tot+' ⭐';
+  document.getElementById('resBadge').textContent=t.t;
+  document.getElementById('resDesc').textContent=t.d;
+  document.getElementById('rb1').textContent='⭐'.repeat(ST.g1Stars)+'  '+ST.g1Score+'pts';
+  document.getElementById('rb2').textContent='⭐'.repeat(ST.g2Stars)+'  '+ST.g2Score+'pts';
+  document.getElementById('rb3').textContent='⭐'.repeat(ST.g3Stars)+'  '+ST.g3Score+'pts';
+  document.getElementById('rb4').textContent='⭐'.repeat(ST.g4Stars)+'  '+ST.g4Score+'pts';
+  document.getElementById('rbT').textContent=tot+' / 12 ⭐';
+  show('sResult');
+  confetti(tot>=8?140:tot>=4?80:45);
+}
+</script>
+</body>
+</html>
